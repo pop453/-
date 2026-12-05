@@ -253,10 +253,38 @@
     }
     window.__loadCfg=loadCfg;
 
+    // ===== 全站维护模式守卫 =====
+    // 配置文件 config/maintenance.txt：写 yes 正常访问；写 no 进入维护提示页
+    function showMaintenanceMask(){
+        if(document.getElementById('xfMaintenanceMask')) return;
+        var style=document.createElement('style');
+        style.textContent=[
+            '#xfMaintenanceMask{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,0.55);font-family:system-ui,"Microsoft Yahei",sans-serif;}',
+            '#xfMaintenanceMask .mm-box{max-width:640px;width:100%;text-align:center;padding:56px 40px;border-radius:24px;background:rgba(255,255,255,0.08);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,0.18);box-shadow:0 20px 60px rgba(0,0,0,0.45);color:#fff;}',
+            '#xfMaintenanceMask .mm-title{font-size:clamp(28px,5vw,42px);font-weight:700;letter-spacing:1px;text-shadow:0 2px 6px rgba(0,0,0,0.4);}',
+            '#xfMaintenanceMask .mm-sub{margin-top:18px;font-size:clamp(16px,2.4vw,20px);color:#e2e2e2;}',
+            '@media (max-width:520px){#xfMaintenanceMask .mm-box{padding:40px 22px;border-radius:18px;}}'
+        ].join('\n');
+        document.head.appendChild(style);
+        var mask=document.createElement('div');
+        mask.id='xfMaintenanceMask';
+        mask.innerHTML='<div class="mm-box"><div class="mm-title">网站正在进行维护</div><div class="mm-sub">请稍后访问</div></div>';
+        document.body.appendChild(mask);
+    }
+    function initMaintenanceGuard(){
+        fetch('config/maintenance.txt',{cache:'no-cache'})
+            .then(function(r){ if(!r.ok) throw new Error('maintenance cfg'); return r.text(); })
+            .then(function(text){
+                var flag=String(text||'').replace(/^\uFEFF/,'').trim().toLowerCase();
+                if(flag==='no') showMaintenanceMask();
+            })
+            .catch(function(){ /* 配置读取失败时默认正常开放 */ });
+    }
+    window.__showMaintenanceMask=showMaintenanceMask;
 
-    
     // ===== 页面初始化总入口 =====
     function initPage(){
+        initMaintenanceGuard();
         xfClock();
         xfDigitalTime();
         setInterval(xfDigitalTime,1000);
