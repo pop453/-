@@ -259,16 +259,21 @@
         if(document.getElementById('xfMaintenanceMask')) return;
         var style=document.createElement('style');
         style.textContent=[
-            '#xfMaintenanceMask{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,0.55);font-family:system-ui,"Microsoft Yahei",sans-serif;}',
-            '#xfMaintenanceMask .mm-box{max-width:640px;width:100%;text-align:center;padding:56px 40px;border-radius:24px;background:rgba(255,255,255,0.08);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,0.18);box-shadow:0 20px 60px rgba(0,0,0,0.45);color:#fff;}',
-            '#xfMaintenanceMask .mm-title{font-size:clamp(28px,5vw,42px);font-weight:700;letter-spacing:1px;text-shadow:0 2px 6px rgba(0,0,0,0.4);}',
-            '#xfMaintenanceMask .mm-sub{margin-top:18px;font-size:clamp(16px,2.4vw,20px);color:#e2e2e2;}',
-            '@media (max-width:520px){#xfMaintenanceMask .mm-box{padding:40px 22px;border-radius:18px;}}'
+            '#xfMaintenanceMask{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px;font-family:system-ui,"Microsoft Yahei",sans-serif;background:radial-gradient(ellipse at center,rgba(20,24,38,.32),rgba(8,10,18,.52));-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);}',
+            '#xfMaintenanceMask .mm-box{position:relative;max-width:560px;width:100%;text-align:center;padding:54px 42px 46px;border-radius:28px;color:#fff;background:linear-gradient(160deg,rgba(255,255,255,.15),rgba(255,255,255,.05));-webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);border:1px solid rgba(255,255,255,.22);box-shadow:0 24px 70px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.18);animation:mmFadeUp .6s cubic-bezier(.22,1,.36,1) both;}',
+            '#xfMaintenanceMask .mm-avatar{width:84px;height:84px;margin:0 auto 28px;border-radius:50%;overflow:hidden;border:1.5px solid rgba(255,255,255,.35);box-shadow:0 10px 30px rgba(0,0,0,.35),0 0 0 6px rgba(255,255,255,.06);}',
+            '#xfMaintenanceMask .mm-avatar img{width:100%;height:100%;object-fit:cover;display:block;}',
+            '#xfMaintenanceMask .mm-title{font-size:clamp(29px,5vw,40px);font-weight:700;letter-spacing:2px;background:linear-gradient(90deg,#ffffff,#ffe9c7 55%,#bcd8ff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;}',
+            '#xfMaintenanceMask .mm-line{width:56px;height:2px;margin:18px auto 0;border-radius:2px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.65),transparent);}',
+            '#xfMaintenanceMask .mm-sub{margin-top:18px;font-size:clamp(16px,2.4vw,19px);letter-spacing:2px;color:rgba(255,255,255,.9);}',
+            '#xfMaintenanceMask .mm-tip{margin-top:10px;font-size:clamp(13px,2vw,15px);letter-spacing:1px;color:rgba(255,255,255,.55);}',
+            '@keyframes mmFadeUp{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}',
+            '@media (max-width:520px){#xfMaintenanceMask .mm-box{padding:42px 24px 36px;border-radius:22px;}}'
         ].join('\n');
         document.head.appendChild(style);
         var mask=document.createElement('div');
         mask.id='xfMaintenanceMask';
-        mask.innerHTML='<div class="mm-box"><div class="mm-title">网站正在进行维护</div><div class="mm-sub">请稍后访问</div></div>';
+        mask.innerHTML='<div class="mm-box"><div class="mm-avatar"><img src="img/avatar.webp" alt="avatar"></div><div class="mm-title">网站正在进行维护</div><div class="mm-line"></div><div class="mm-sub">请稍后访问</div><div class="mm-tip">我们正在努力优化，稍后再来看看吧</div></div>';
         document.body.appendChild(mask);
     }
     function initMaintenanceGuard(){
