@@ -1,7 +1,7 @@
 // xf-music-player.js —— 热歌榜音乐播放器（热插拔插件，pjax 无缝切换）
 // 持久层：音频元素 + 状态存放在 body 末尾 #xfMusicPersistent，pjax 只替换 <main>，音频不中断
 // 视图层：#musicCard 内的 UI 每次 pjax 后由 MutationObserver 触发 init() 重建并从持久状态恢复
-// API: https://node.api.xfabe.com/api/wangyi/musicChart?list=热歌榜
+// API:https://music.15849556306.workers.dev/
 (function(){
     // ===== 样式注入 =====
     var CSS = ''+
