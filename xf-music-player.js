@@ -1,7 +1,7 @@
 // xf-music-player.js —— 热歌榜音乐播放器（热插拔插件，pjax 无缝切换）
 // 持久层：音频元素 + 状态存放在 body 末尾 #xfMusicPersistent，pjax 只替换 <main>，音频不中断
 // 视图层：#musicCard 内的 UI 每次 pjax 后由 MutationObserver 触发 init() 重建并从持久状态恢复
-// 数据：经 Cloudflare Worker 代理（https://music.pop-corn.top），先领 5 分钟短期票据再取歌榜
+// 数据：直连第三方歌榜接口
 (function(){
     // ===== 样式注入 =====
     var CSS = ''+
@@ -55,10 +55,8 @@
     (document.head || document.documentElement).appendChild(st);
 
     // ===== 常量 =====
-    var WORKER_BASE = 'https://music.pop-corn.top';
+    var API_URL = 'https://node.api.xfabe.com/api/wangyi/musicChart';
     var CACHE_KEY = 'xf_music_chart_v1';
-    var ticket = null;       // 短期票据（5 分钟过期）
-    var ticketExp = 0;       // 票据过期时间戳（秒）
 
     // ===== 持久状态（pjax 切换不丢失） =====
     var songs = [];
@@ -145,38 +143,17 @@
         return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
     }
 
-    // ===== 申领短期票据（5 分钟有效，临期 30 秒内自动换新） =====
-    function fetchTicket(force){
-        var now = Math.floor(Date.now() / 1000);
-        if (!force && ticket && ticketExp - 30 > now) return Promise.resolve(ticket);
-        return fetch(WORKER_BASE + '/token', {cache:'no-cache'})
-            .then(function(r){ return r.json(); })
-            .then(function(res){
-                if (res && res.code === 200 && res.token) {
-                    ticket = res.token;
-                    ticketExp = res.exp || now + 300;
-                    return ticket;
-                }
-                throw new Error('ticket-failed');
-            });
-    }
-
-    // ===== 加载歌榜（缓存即时渲染 + 异步刷新；带票据，401 自动重领一次） =====
+    // ===== 加载歌榜（缓存即时渲染 + 异步刷新） =====
     function loadChart(){
         try {
             var cached = localStorage.getItem(CACHE_KEY);
             if (cached) applyChart(JSON.parse(cached));
         } catch(e){}
 
-        function requestWithTicket(forceReauth){
-            return fetchTicket(forceReauth).then(function(tk){
-                var url = WORKER_BASE + '/music?list=' + encodeURIComponent('热歌榜') +
-                    '&token=' + encodeURIComponent(tk);
-                return fetch(url, {cache:'no-cache'});
-            }).then(function(r){
-                if (r.status === 401 && !forceReauth) return requestWithTicket(true);
-                return r.json();
-            }).then(function(res){
+        var url = API_URL + '?list=' + encodeURIComponent('热歌榜');
+        fetch(url, {cache:'no-cache'})
+            .then(function(r){ return r.json(); })
+            .then(function(res){
                 if (res && res.code === 200 && res.data && res.data.songs) {
                     applyChart(res.data);
                     try { localStorage.setItem(CACHE_KEY, JSON.stringify(res.data)); } catch(e){}
@@ -185,9 +162,6 @@
                 console.warn('音乐榜读取失败:', err);
                 if (!songs.length && el.name) el.name.textContent = '加载失败';
             });
-        }
-
-        requestWithTicket(false);
     }
 
     function applyChart(data){
